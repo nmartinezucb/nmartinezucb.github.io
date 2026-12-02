@@ -222,8 +222,7 @@ h1 {
   text-align: center;
 }
 
-.events h2,
-.past-head h2 {
+.events h2 {
   font-family: 'Source Serif', Georgia, serif;
   font-size: 1.15rem;
   font-weight: 600;
@@ -238,8 +237,7 @@ h1 {
   text-align: left;
 }
 
-.event,
-.past-item {
+.event {
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -272,7 +270,9 @@ h1 {
 }
 
 .past-btn {
+  display: inline-block;
   margin-top: 12px;
+  text-decoration: none;
   padding: 8px 18px;
   font: inherit;
   font-size: 0.9rem;
@@ -289,76 +289,43 @@ h1 {
 }
 
 .past-btn:focus-visible,
-.past-close:focus-visible {
+.back-btn:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
-.past-dialog {
-  width: min(560px, calc(100vw - 32px));
-  max-height: 80vh;
-  margin: auto;
-  padding: 20px;
+/* Past workshops view */
+.back-btn {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+  font-weight: 500;
   color: var(--text);
-  background: var(--navy);
+  text-decoration: none;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 999px;
 }
 
-.past-dialog::backdrop {
-  background: rgba(0, 16, 32, 0.7);
-}
-
-.past-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.past-head h2 {
-  margin-bottom: 0;
-}
-
-.past-close {
-  width: 36px;
-  height: 36px;
-  font-size: 1.5rem;
-  line-height: 1;
-  color: var(--text);
-  background: transparent;
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-.past-close:hover {
+.back-btn:hover {
   background: var(--card);
 }
 
-.past-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.view-title {
+  font-family: 'Source Serif', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 20px;
 }
 
-a.past-item {
-  color: var(--text);
-  text-decoration: none;
+.link-disabled {
+  opacity: 0.6;
 }
 
-a.past-item:hover {
-  background: var(--card-hover);
-}
-
-.past-link {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--gold);
-}
-
-.past-item-none {
-  opacity: 0.7;
+.link-disabled:hover {
+  background: var(--card);
+  transform: none;
 }
 
 .empty {

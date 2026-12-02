@@ -10,7 +10,7 @@ The sheet must be shared as "Anyone with the link: Viewer". If it can't be loade
 
 ## Workshops
 
-The **chworkshops** tab of the same sheet drives the "Upcoming workshops" cards under the title. Columns: Serving Grade, Date, Time, Location, Event Title, Link to Slides. The page shows the next workshop for each grade (9th to 12th). After a workshop's date passes, it moves into the "View past workshop slides" list, linking to the Link to Slides column. If the tab is renamed, update `EVENTS_TAB` in `links.js`.
+The **chworkshops** tab of the same sheet drives the "Upcoming workshops" cards under the title. Columns: Serving Grade, Date, Time, Location, Event Title, Link to Slides. The page shows the next workshop for each grade (9th to 12th). After a workshop's date passes, it moves to the "Past workshop slides" view (mrmartinez.org/#past-workshops, opened by the "View past workshop slides" button), linking to the Link to Slides column. If the tab is renamed, update `EVENTS_TAB` in `links.js`.
 
 ## Side projects
 
