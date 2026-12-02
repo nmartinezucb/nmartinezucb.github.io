@@ -8,6 +8,10 @@ The page reads its links from the Google Sheet **Homepage links** in the "Mr Mar
 
 The sheet must be shared as "Anyone with the link: Viewer". If it can't be loaded, the page falls back to the copy in `links.js`.
 
+## Workshops
+
+The **chworkshops** tab of the same sheet drives the "Upcoming workshops" cards under the title. Columns: Serving Grade, Date, Time, Location, Event Title, Link to Slides. The page shows the next workshop for each grade (9th to 12th). After a workshop's date passes, it moves into the "View past workshop slides" list, linking to the Link to Slides column. If the tab is renamed, update `EVENTS_TAB` in `links.js`.
+
 ## Side projects
 
 These are their own repos, served under this domain by GitHub Pages:

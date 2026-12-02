@@ -16,6 +16,13 @@
 
 const SHEET_ID = '1p6e72QfuMFfYlLslbVAujN_AuVZ3s_MbItXK8FyXR64';
 
+// Workshops tab in the same sheet. Columns: A Serving Grade, B Date,
+// C Time, D Location, E Event Title, F Link to Slides.
+// The next upcoming workshop for each grade shows under the title; once
+// its date has passed it moves to "View past workshop slides".
+// If you rename the tab, change this to match.
+const EVENTS_TAB = 'chworkshops';
+
 // Fallback section order, used with LINKS below.
 const CATEGORIES = [
   'Get help',
