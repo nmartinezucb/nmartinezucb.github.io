@@ -21,6 +21,13 @@
       <p class="tagline">College advising resources, all in one place.</p>
     </header>
 
+    <div id="homeView">
+    <section id="events" class="events" hidden>
+      <h2>Upcoming workshops</h2>
+      <div id="eventList" class="event-list"></div>
+      <a class="past-btn" href="#past-workshops">View past workshop slides</a>
+    </section>
+
     <div class="controls">
       <label class="search">
         <span class="sr-only">Search resources</span>
@@ -32,6 +39,13 @@
     <section id="featured" class="featured"></section>
     <div id="sections"></div>
     <p id="empty" class="empty" hidden>No resources match that search.</p>
+    </div>
+
+    <div id="pastView" hidden>
+      <a class="back-btn" href="#">&larr; All resources</a>
+      <h2 class="view-title">Past workshop slides</h2>
+      <div id="pastList"></div>
+    </div>
   </main>
 
   <footer class="footer">mrmartinez.org</footer>
@@ -184,9 +198,138 @@
       if (cached) { const list = fromSheet(cached); if (list.length) { links = list; categories = [...new Set(list.filter((l) => !l.featured).map((l) => l.category))]; } }
     } catch (e) { }
 
+    // ---------- Workshops ----------
+    const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+    // Accepts "December 7, 2026", "Dec 7 2026", "12/7/2026" or "2026-12-07".
+    function parseDate(text) {
+      const t = text.trim().toLowerCase();
+      let m = t.match(/^([a-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})/);
+      if (m) {
+        const mi = MONTHS.findIndex((name) => name.startsWith(m[1].slice(0, 3)));
+        if (mi >= 0) return new Date(+m[3], mi, +m[2]);
+      }
+      m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (m) return new Date(+m[3], +m[1] - 1, +m[2]);
+      m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+      return null;
+    }
+
+    function fromEventsSheet(text) {
+      const rows = parseCSV(text);
+      rows.shift();
+      return rows.map((r) => {
+        const cell = (i) => (r[i] || '').trim();
+        const grades = (cell(0).match(/\d{1,2}/g) || []).map(Number);
+        return {
+          grades,
+          gradeLabel: cell(0),
+          dateText: cell(1),
+          date: parseDate(cell(1)),
+          time: cell(2),
+          location: cell(3),
+          title: cell(4),
+          slides: cell(5),
+        };
+      }).filter((e) => e.title && e.date);
+    }
+
+    function ordinal(n) { return n + 'th'; }
+    function gradeText(grades) {
+      if (!grades.length) return 'All grades';
+      const g = grades.map(ordinal);
+      return (g.length > 1 ? g.slice(0, -1).join(', ') + ' & ' + g[g.length - 1] : g[0]) + ' Grade';
+    }
+    function prettyDate(d) {
+      return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    function renderEvents(events) {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const upcoming = events.filter((e) => e.date >= today).sort((a, b) => a.date - b.date);
+      const past = events.filter((e) => e.date < today).sort((a, b) => b.date - a.date);
+
+      // Next workshop for each grade; one card if several grades share it.
+      // Each card lists only the grades it is the next workshop for.
+      const nextFor = new Map();
+      [9, 10, 11, 12].forEach((g) => {
+        const e = upcoming.find((ev) => ev.grades.includes(g));
+        if (e) nextFor.set(e, [...(nextFor.get(e) || []), g]);
+      });
+      const next = [...nextFor.keys()].sort((a, b) => a.date - b.date);
+
+      const list = $('eventList');
+      list.innerHTML = '';
+      next.forEach((e) => {
+        const c = el('div', 'event');
+        c.appendChild(el('span', 'event-grade', gradeText(nextFor.get(e))));
+        c.appendChild(el('span', 'event-title', e.title));
+        const when = [prettyDate(e.date), e.time].filter(Boolean).join(' \u00b7 ');
+        c.appendChild(el('span', 'event-when', when));
+        if (e.location) c.appendChild(el('span', 'event-where', e.location));
+        list.appendChild(c);
+      });
+      if (!next.length) list.appendChild(el('p', 'empty', 'No upcoming workshops right now.'));
+
+      // Past workshops: linktree-style buttons, grouped by month, newest first.
+      const pl = $('pastList');
+      pl.innerHTML = '';
+      let group = null, groupName = '';
+      past.forEach((e) => {
+        const month = e.date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        if (month !== groupName) {
+          groupName = month;
+          group = el('section', 'group');
+          group.appendChild(el('h2', null, month));
+          pl.appendChild(group);
+        }
+        const item = el(e.slides ? 'a' : 'div', 'link' + (e.slides ? '' : ' link-disabled'));
+        if (e.slides) { item.href = e.slides; item.target = '_blank'; item.rel = 'noopener'; }
+        item.appendChild(el('span', 'link-title', e.title));
+        const note = gradeText(e.grades) + ' \u00b7 ' + prettyDate(e.date) + (e.slides ? '' : ' \u00b7 Slides coming soon');
+        item.appendChild(el('span', 'link-note', note));
+        group.appendChild(item);
+      });
+      if (!past.length) pl.appendChild(el('p', 'empty', 'No past workshops yet.'));
+
+      $('events').hidden = false;
+    }
+
+    async function loadEvents() {
+      const url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(EVENTS_TAB);
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        if (/^\s*</.test(text)) throw new Error('Sheet is not shared publicly');
+        renderEvents(fromEventsSheet(text));
+        try { localStorage.setItem('eventsCSV', text); } catch (e) { }
+      } catch (err) {
+        console.warn('Could not load workshops:', err.message);
+      }
+    }
+
+    // Two views on one page: the home links, and #past-workshops.
+    function showView() {
+      const past = location.hash === '#past-workshops';
+      $('homeView').hidden = past;
+      $('pastView').hidden = !past;
+      document.title = past ? 'Past workshop slides | Mr. Martinez' : 'Mr. Martinez | College Resources';
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener('hashchange', showView);
+    showView();
+
+    try {
+      const cachedEvents = localStorage.getItem('eventsCSV');
+      if (cachedEvents) renderEvents(fromEventsSheet(cachedEvents));
+    } catch (e) { }
+
     renderChips();
     render();
     loadSheet();
+    loadEvents();
   </script>
 </body>
 
