@@ -25,7 +25,10 @@
     <section id="events" class="events" hidden>
       <h2>Upcoming workshops</h2>
       <div id="eventList" class="event-list"></div>
-      <a class="past-btn" href="#past-workshops">View past workshop slides</a>
+      <div class="event-actions">
+        <a class="past-btn" href="#future-workshops">See future workshops</a>
+        <a class="past-btn" href="#past-workshops">View past workshop slides</a>
+      </div>
     </section>
 
     <div class="controls">
@@ -45,6 +48,12 @@
       <a class="back-btn" href="#">&larr; All resources</a>
       <h2 class="view-title">Past workshop slides</h2>
       <div id="pastList"></div>
+    </div>
+
+    <div id="futureView" hidden>
+      <a class="back-btn" href="#">&larr; All resources</a>
+      <h2 class="view-title">Future workshops</h2>
+      <div id="futureList"></div>
     </div>
   </main>
 
@@ -272,28 +281,44 @@
       });
       if (!next.length) list.appendChild(el('p', 'empty', 'No upcoming workshops right now.'));
 
-      // Past workshops: linktree-style buttons, grouped by month, newest first.
-      const pl = $('pastList');
-      pl.innerHTML = '';
-      let group = null, groupName = '';
-      past.forEach((e) => {
-        const month = e.date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-        if (month !== groupName) {
-          groupName = month;
-          group = el('section', 'group');
-          group.appendChild(el('h2', null, month));
-          pl.appendChild(group);
-        }
+      // Past workshops: linktree-style buttons to the slides, newest first.
+      renderByMonth($('pastList'), past, 'No past workshops yet.', (e) => {
         const item = el(e.slides ? 'a' : 'div', 'link' + (e.slides ? '' : ' link-disabled'));
         if (e.slides) { item.href = e.slides; item.target = '_blank'; item.rel = 'noopener'; }
         item.appendChild(el('span', 'link-title', e.title));
         const note = gradeText(e.grades) + ' \u00b7 ' + prettyDate(e.date) + (e.slides ? '' : ' \u00b7 Slides coming soon');
         item.appendChild(el('span', 'link-note', note));
-        group.appendChild(item);
+        return item;
       });
-      if (!past.length) pl.appendChild(el('p', 'empty', 'No past workshops yet.'));
+
+      // Future workshops: every upcoming one, soonest first.
+      renderByMonth($('futureList'), upcoming, 'No future workshops scheduled yet.', (e) => {
+        const item = el('div', 'link link-static');
+        item.appendChild(el('span', 'link-title', e.title));
+        item.appendChild(el('span', 'link-note', gradeText(e.grades) + ' \u00b7 ' + prettyDate(e.date)));
+        if (e.time) item.appendChild(el('span', 'link-note', e.time));
+        if (e.location) item.appendChild(el('span', 'link-note', e.location));
+        return item;
+      });
 
       $('events').hidden = false;
+    }
+
+    // Fills box with month headings and one card per workshop.
+    function renderByMonth(box, events, emptyText, makeCard) {
+      box.innerHTML = '';
+      let group = null, groupName = '';
+      events.forEach((e) => {
+        const month = e.date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        if (month !== groupName) {
+          groupName = month;
+          group = el('section', 'group');
+          group.appendChild(el('h2', null, month));
+          box.appendChild(group);
+        }
+        group.appendChild(makeCard(e));
+      });
+      if (!events.length) box.appendChild(el('p', 'empty', emptyText));
     }
 
     async function loadEvents() {
@@ -310,12 +335,15 @@
       }
     }
 
-    // Two views on one page: the home links, and #past-workshops.
+    // Views on one page: the home links, #future-workshops and #past-workshops.
+    const VIEWS = {
+      '#future-workshops': ['futureView', 'Future workshops | Mr. Martinez'],
+      '#past-workshops': ['pastView', 'Past workshop slides | Mr. Martinez'],
+    };
     function showView() {
-      const past = location.hash === '#past-workshops';
-      $('homeView').hidden = past;
-      $('pastView').hidden = !past;
-      document.title = past ? 'Past workshop slides | Mr. Martinez' : 'Mr. Martinez | College Resources';
+      const [id, title] = VIEWS[location.hash] || ['homeView', 'Mr. Martinez | College Resources'];
+      ['homeView', 'futureView', 'pastView'].forEach((v) => { $(v).hidden = v !== id; });
+      document.title = title;
       window.scrollTo(0, 0);
     }
     window.addEventListener('hashchange', showView);

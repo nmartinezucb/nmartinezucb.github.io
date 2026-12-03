@@ -319,6 +319,18 @@ h1 {
   margin-bottom: 20px;
 }
 
+.event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 10px;
+}
+
+.link-static:hover {
+  background: var(--card);
+  transform: none;
+}
+
 .link-disabled {
   opacity: 0.6;
 }
