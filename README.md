@@ -20,3 +20,7 @@ These are their own repos, served under this domain by GitHub Pages:
 - `/decision-day-2026/` — the Decision Day map ([repo](https://github.com/nmartinezucb/decision-day-2026))
 
 Each one needs GitHub Pages turned on in its own repo (Settings → Pages → deploy from `main`).
+
+## Nursing programs (`/nursing/`)
+
+`nursing/index.html` turns the "[DCAC/EAOP] Nursing Programs for High School Students" sheet into a step-by-step picker: choose a school, then "high school student" or "transfer student", and only the matching columns show. It reads the sheet's first tab live, so text edits show up on the next page load. Hyperlinks inside cells can't be read live, so the buttons (cost details, school pages) come from the saved copy in `nursing/programs.js`; ask Claude to regenerate it when links change. `nursing/styles.css` is a copy of the main stylesheet plus the picker styles.

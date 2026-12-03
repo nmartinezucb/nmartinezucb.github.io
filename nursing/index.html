@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nursing Programs | Mr. Martinez</title>
+  <meta name="description" content="Pick a school to see how to get into its nursing program, from high school or as a transfer student.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <main class="page">
+    <header class="profile">
+      <div class="logos">
+        <img src="../logo/dcac-white.png" alt="DCAC">
+        <img src="../logo/eaop-white.png" alt="EAOP">
+        <img src="../logo/cep-white.png" alt="Berkeley Center for Educational Partnerships">
+      </div>
+      <h1>Nursing Programs</h1>
+      <p class="tagline">Pick a school to see how to get into its nursing program.</p>
+    </header>
+
+    <a class="back-btn" href="../">&larr; All resources</a>
+
+    <section class="step">
+      <label class="step-label" for="school">1. Which school are you interested in?</label>
+      <select id="school" class="select">
+        <option value="">Choose a school</option>
+      </select>
+    </section>
+
+    <section id="schoolCard" class="school-card" hidden></section>
+
+    <section id="askPath" class="step" hidden>
+      <p class="step-label" id="pathLabel">2. How are you applying?</p>
+      <div class="choice" role="group" aria-labelledby="pathLabel">
+        <button type="button" class="choice-btn" data-path="hs" aria-pressed="false">
+          <span class="choice-title">As a high school student</span>
+          <span class="choice-note">Applying as a first-year college student</span>
+        </button>
+        <button type="button" class="choice-btn" data-path="transfer" aria-pressed="false">
+          <span class="choice-title">As a transfer student</span>
+          <span class="choice-note">From community college, or already in college as pre-nursing</span>
+        </button>
+      </div>
+    </section>
+
+    <div id="details"></div>
+  </main>
+
+  <footer class="footer">mrmartinez.org</footer>
+
+  <script src="programs.js"></script>
+  <script>
+    // Live sheet: "[DCAC/EAOP] Nursing Programs for High School Students", first tab.
+    const SHEET_ID = '1P1AaIM698-cemanb22cOZMKMqhRNpa7_dzRoFg0IE5s';
+    const SHEET_TAB = 'Programs for Pre-Licensure (HS Students)';
+    const COLS = 'ABCDEFGHIJK';
+
+    const $ = (id) => document.getElementById(id);
+    let programs = PROGRAMS_SNAPSHOT;
+    const state = { school: '', path: '' };
+
+    function el(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text) n.textContent = text;
+      return n;
+    }
+
+    const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+    // Adds text to a node, turning web addresses and emails into links.
+    function addLinked(node, text) {
+      const re = /(https?:\/\/[^\s)]+|[\w.+-]+@[\w-]+\.[\w.]+)/g;
+      let last = 0, m;
+      while ((m = re.exec(text))) {
+        if (m.index > last) node.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const a = el('a', null, m[0]);
+        a.href = m[0].includes('@') && !m[0].startsWith('http') ? 'mailto:' + m[0] : m[0];
+        a.target = '_blank'; a.rel = 'noopener';
+        node.appendChild(a);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
+    }
+
+    // Turns a sheet cell into paragraphs and lists.
+    function formatCell(text) {
+      const box = el('div', 'cell');
+      text.split(/\n\s*\n/).forEach((block) => {
+        let list = null, listType = '';
+        block.split('\n').map((l) => l.trim()).filter(Boolean).forEach((line) => {
+          const num = line.match(/^\d+[.)]\s*(.*)$/);
+          const bullet = line.match(/^[-•*]\s*(.*)$/);
+          const type = num ? 'ol' : bullet ? 'ul' : '';
+          if (type) {
+            if (!list || listType !== type) { list = el(type); listType = type; box.appendChild(list); }
+            const li = el('li'); addLinked(li, (num || bullet)[1]); list.appendChild(li);
+          } else {
+            list = null;
+            const p = el('p'); addLinked(p, line); box.appendChild(p);
+          }
+        });
+      });
+      return box;
+    }
+
+    function linkBtn(url, label) {
+      const a = el('a', 'link-btn', label + ' ↗');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      return a;
+    }
+
+    // One titled block; skipped when the cell is empty.
+    function block(parent, title, prog, col, linkLabel) {
+      const text = prog[col];
+      const url = prog.links && prog.links[col];
+      if (!text && !url) return;
+      const s = el('section', 'info');
+      s.appendChild(el('h3', null, title));
+      if (text) s.appendChild(formatCell(text));
+      if (url) s.appendChild(linkBtn(url, linkLabel || 'More info'));
+      parent.appendChild(s);
+    }
+
+    function current() {
+      return programs.find((p) => slug(p.C) === state.school);
+    }
+
+    function fillSelect() {
+      const sel = $('school');
+      const keep = state.school;
+      sel.length = 1;
+      const groups = new Map();
+      programs.forEach((p) => {
+        const g = p.A || 'Other';
+        if (!groups.has(g)) groups.set(g, []);
+        groups.get(g).push(p);
+      });
+      groups.forEach((list, name) => {
+        const og = document.createElement('optgroup');
+        og.label = name;
+        list.slice().sort((a, b) => a.C.localeCompare(b.C)).forEach((p) => {
+          const o = document.createElement('option');
+          o.value = slug(p.C); o.textContent = p.C;
+          og.appendChild(o);
+        });
+        sel.appendChild(og);
+      });
+      sel.value = keep;
+    }
+
+    function renderSchool() {
+      const p = current();
+      const card = $('schoolCard');
+      card.innerHTML = '';
+      card.hidden = !p;
+      $('askPath').hidden = !p;
+      if (!p) { $('details').innerHTML = ''; return; }
+
+      const lines = p.D.split('\n').map((l) => l.trim()).filter(Boolean);
+      card.appendChild(el('span', 'pathway', p.A));
+      card.appendChild(el('h2', null, p.C));
+      if (lines.length) card.appendChild(el('p', 'program-name', lines[0]));
+      if (lines.length > 1) card.appendChild(formatCell(lines.slice(1).join('\n')));
+
+      const cost = el('div', 'cost');
+      block(cost, 'Cost', p, 'B', 'Cost details');
+      card.appendChild(cost);
+      if (p.links && p.links.K) {
+        const label = (p.K.split('\n').map((l) => l.trim()).find(Boolean)) || 'School page';
+        card.appendChild(linkBtn(p.links.K, label));
+      }
+      renderDetails();
+    }
+
+    function renderDetails() {
+      document.querySelectorAll('.choice-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.path === state.path)));
+      const box = $('details');
+      box.innerHTML = '';
+      const p = current();
+      if (!p || !state.path) return;
+
+      if (state.path === 'hs') {
+        box.appendChild(el('h2', 'details-title', 'Applying from high school'));
+        block(box, 'How to apply', p, 'E');
+        block(box, 'Deadlines', p, 'F');
+        block(box, 'What you need from high school', p, 'G');
+        if (p.H || p.I) {
+          box.appendChild(el('h2', 'details-title', 'Later: getting into the nursing program'));
+          block(box, 'Nursing program requirements', p, 'H');
+          block(box, 'Nursing application deadline', p, 'I');
+        }
+      } else {
+        box.appendChild(el('h2', 'details-title', 'Applying as a transfer student'));
+        block(box, 'Nursing program requirements', p, 'H');
+        block(box, 'Nursing application deadline', p, 'I');
+        block(box, 'Transfer route', p, 'J');
+      }
+      if (!box.querySelector('.info')) box.appendChild(el('p', 'empty', 'No details listed for this path yet.'));
+    }
+
+    function saveUrl() {
+      const q = new URLSearchParams();
+      if (state.school) q.set('school', state.school);
+      if (state.path) q.set('as', state.path);
+      history.replaceState(null, '', q.toString() ? '?' + q : location.pathname);
+    }
+
+    $('school').addEventListener('change', (e) => {
+      state.school = e.target.value;
+      state.path = '';
+      saveUrl();
+      renderSchool();
+    });
+
+    document.querySelectorAll('.choice-btn').forEach((b) => {
+      b.onclick = () => {
+        state.path = b.dataset.path;
+        saveUrl();
+        renderDetails();
+        $('details').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    });
+
+    // Minimal CSV parser (quoted fields, commas and newlines inside quotes).
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], field = '', quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (quoted) {
+          if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+          else if (c === '"') quoted = false;
+          else field += c;
+        } else if (c === '"') quoted = true;
+        else if (c === ',') { row.push(field); field = ''; }
+        else if (c === '\n' || c === '\r') {
+          if (c === '\r' && text[i + 1] === '\n') i++;
+          row.push(field); rows.push(row); row = []; field = '';
+        } else field += c;
+      }
+      if (field || row.length) { row.push(field); rows.push(row); }
+      return rows;
+    }
+
+    // Live text from the sheet; links still come from the snapshot.
+    async function loadSheet() {
+      const url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
+        '/gviz/tq?tqx=out:csv&headers=0&sheet=' + encodeURIComponent(SHEET_TAB);
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        if (/^\s*</.test(text)) throw new Error('Sheet is not shared publicly');
+        const live = parseCSV(text)
+          .map((r) => { const o = {}; COLS.split('').forEach((c, i) => { o[c] = (r[i] || '').trim(); }); return o; })
+          .filter((o) => o.C && o.C !== 'School Name' && o.C !== 'School Info');
+        if (!live.length) throw new Error('No schools found');
+        const linksBySchool = new Map(PROGRAMS_SNAPSHOT.map((p) => [slug(p.C), p.links]));
+        live.forEach((o) => { o.links = linksBySchool.get(slug(o.C)) || {}; });
+        programs = live;
+        fillSelect();
+        renderSchool();
+      } catch (err) {
+        console.warn('Using saved copy of the sheet:', err.message);
+      }
+    }
+
+    const q = new URLSearchParams(location.search);
+    state.school = q.get('school') || '';
+    state.path = ['hs', 'transfer'].includes(q.get('as')) ? q.get('as') : '';
+    fillSelect();
+    if (!current()) { state.school = ''; state.path = ''; }
+    renderSchool();
+    loadSheet();
+  </script>
+</body>
+
+</html>
