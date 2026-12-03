@@ -126,6 +126,14 @@
       parent.appendChild(s);
     }
 
+    // Plain-language explanation of each pathway (matched on column A).
+    const PATHWAY_NOTES = [
+      [/community college/i, 'This is a nursing program at a community college. You may need to finish some required classes before you can apply. When you complete it, you earn an Associate Degree in Nursing (ADN) and can take the exam to become a licensed registered nurse (RN).'],
+      [/direct entry/i, 'If you are admitted as a first-year student, you are in the nursing program from day one, working toward a Bachelor of Science in Nursing (BSN) and your RN license.'],
+      [/pre-|pathway/i, 'Getting into the university does not put you in the nursing program yet. You start as pre-nursing (or a similar major) and must complete certain requirements in college before you can apply to the nursing program. Once you are a student, meet with a counselor early to make a plan that keeps you on track to apply.'],
+    ];
+    const pathwayNote = (a) => (PATHWAY_NOTES.find(([re]) => re.test(a)) || [])[1] || '';
+
     function current() {
       return programs.find((p) => slug(p.C) === state.school);
     }
@@ -166,6 +174,8 @@
       card.appendChild(el('h2', null, p.C));
       if (lines.length) card.appendChild(el('p', 'program-name', lines[0]));
       if (lines.length > 1) card.appendChild(formatCell(lines.slice(1).join('\n')));
+      const note = pathwayNote(p.A);
+      if (note) card.appendChild(el('p', 'pathway-note', note));
 
       const cost = el('div', 'cost');
       block(cost, 'Cost', p, 'B', 'Cost details');
@@ -191,6 +201,9 @@
         block(box, 'What you need from high school', p, 'G');
         if (p.H || p.I) {
           box.appendChild(el('h2', 'details-title', 'Later: getting into the nursing program'));
+          box.appendChild(el('p', 'details-note',
+            'Getting into the college is not the same as getting into its nursing program. While you are in college, you need to complete the requirements below before you can apply to the nursing program.' +
+            (/pre-|pathway/i.test(p.A) ? ' That is what \u201cPre-nursing / pathway\u201d means.' : '')));
           block(box, 'Nursing program requirements', p, 'H');
           block(box, 'Nursing application deadline', p, 'I');
         }
