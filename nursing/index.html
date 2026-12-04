@@ -104,6 +104,28 @@
             'Covers everything an ADN does, plus leadership, research and community health.',
             'Many hospitals prefer BSN nurses, and you need a BSN for advanced jobs like nurse practitioner.'] },
       ] },
+      { name: 'Advanced nursing careers (graduate school)', terms: [
+        { id: 'np', label: 'Nurse Practitioner', title: 'Nurse Practitioner (NP)',
+          facts: { 'School needed': 'BSN, then a master\u2019s or doctorate (graduate school)', 'Time': 'About 6 to 8 years after high school', 'Exam': 'NCLEX-RN, then a national NP certification exam', 'Average pay in CA': '$161,540 a year' },
+          payUrl: 'https://www.bls.gov/oes/2023/may/oes291171.htm',
+          lines: [
+            'Examines patients, figures out what is wrong, orders tests and prescribes medicine, a lot like a doctor. Many work in clinics as a patient\u2019s main health care provider.',
+            'Path: become an RN with a BSN, usually work as a nurse for a while, then finish a 2 to 4 year NP graduate program in a focus area like family, pediatrics or mental health.'] },
+        { id: 'cnm', label: 'Nurse Midwife', title: 'Certified Nurse-Midwife (CNM)',
+          facts: { 'School needed': 'BSN, then a master\u2019s or doctorate in nurse-midwifery', 'Time': 'About 6 to 8 years after high school', 'Exam': 'NCLEX-RN, then a national midwifery certification exam', 'Average pay in CA': '$183,740 a year' },
+          payUrl: 'https://www.bls.gov/oes/2023/may/oes291161.htm',
+          lines: [
+            'Cares for people during pregnancy, delivers babies and helps after birth. Also gives checkups and other reproductive health care.',
+            'Path: become an RN with a BSN, then finish a 2 to 3 year nurse-midwifery graduate program.'] },
+        { id: 'crna', label: 'Nurse Anesthetist', title: 'Certified Registered Nurse Anesthetist (CRNA)',
+          facts: { 'School needed': 'BSN, then a doctorate in nurse anesthesia', 'Time': 'About 8 to 10 years after high school', 'Exam': 'NCLEX-RN, then a national anesthesia certification exam', 'Typical pay (U.S.)': '$212,650 a year' },
+          payUrl: 'https://www.bls.gov/oes/2023/may/oes291151.htm',
+          payNote: 'Pay is the U.S. median yearly wage (BLS does not publish a California-wide figure for this job). Source: ',
+          lines: [
+            'Gives patients anesthesia (the medicine that keeps them asleep and pain-free) during surgery and watches them closely until they wake up.',
+            'Path: become an RN with a BSN, work at least 1 to 2 years as a nurse in an intensive care unit (ICU), then finish a doctoral nurse anesthesia program of about 3 years.',
+            'One of the most competitive and highest-paid nursing careers.'] },
+      ] },
       { name: 'Good to know', terms: [
         { id: 'bridge', label: 'Bridge programs', title: 'What is a bridge program?', lines: [
           'A program that gives you credit for nursing training you already have, so you can move up faster.',
@@ -162,7 +184,7 @@
       t.lines.forEach((line) => ul.appendChild(el('li', null, line)));
       panel.appendChild(ul);
       if (t.payUrl) {
-        const src = el('p', 'pay-source', 'Pay is the average yearly wage for all experience levels in California, so starting pay is usually lower. Source: ');
+        const src = el('p', 'pay-source', t.payNote || 'Pay is the average yearly wage for all experience levels in California, so starting pay is usually lower. Source: ');
         const a = el('a', null, PAY_SOURCE.label);
         a.href = t.payUrl; a.target = '_blank'; a.rel = 'noopener';
         src.appendChild(a);
