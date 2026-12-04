@@ -138,6 +138,7 @@ const PROGRAMS_SNAPSHOT = [
   "K": "School page",
   "links": {
    "B": "https://www.calstate.edu/apply/paying-for-college/csu-costs/Pages/campus-costs-of-attendance.aspx",
+   "H": "https://www.csusm.edu/admissions/how-to-apply/impaction/local-service-area.html",
    "K": "https://www.csusm.edu/nursing/programs/traditional-bsn/index.html"
   }
  },
