@@ -22,6 +22,13 @@
       <p class="tagline">Pick a school to see how to get into its nursing program.</p>
     </header>
 
+    <section class="learn" aria-labelledby="learnTitle">
+      <h2 id="learnTitle" class="learn-title">Learn about nursing careers</h2>
+      <p class="learn-intro">New to nursing? Tap a term to see what it means before you pick a school.</p>
+      <div id="terms" class="terms" role="group" aria-label="Nursing terms"></div>
+      <div id="termPanel" class="term-panel" hidden aria-live="polite"></div>
+    </section>
+
     <section class="step">
       <label class="step-label" for="school">1. Which school are you interested in?</label>
       <select id="school" class="select">
@@ -58,6 +65,69 @@
     const COLS = 'ABCDEFGHIJK';
 
     const $ = (id) => document.getElementById(id);
+
+    // ---------- Nursing terms ----------
+    const TERMS = [
+      { id: 'cna', label: 'CNA', title: 'Certified Nursing Assistant (CNA)', lines: [
+        'Helps patients with everyday care like bathing, eating, moving and checking vital signs, working under nurses.',
+        'Training: a short certificate program (in California, at least 160 hours of class and clinical practice), often a few weeks to a few months.',
+        'Exam: a state certification exam, not the NCLEX.',
+        'A CNA is not a licensed nurse, but it is a common first step to see if nursing is right for you.'] },
+      { id: 'lvn', label: 'LVN / LPN', title: 'Licensed Vocational Nurse (LVN) / Licensed Practical Nurse (LPN)', lines: [
+        'The same job with two names: California and Texas say LVN, most other states say LPN.',
+        'Gives basic nursing care, like taking vital signs, giving some medications and caring for wounds, under the direction of an RN or doctor.',
+        'Training: a certificate program of about 12 to 18 months, often at a community college or adult school.',
+        'Exam: the NCLEX-PN (the practical nurse version, not the NCLEX-RN).'] },
+      { id: 'rn', label: 'RN', title: 'Registered Nurse (RN)', lines: [
+        'RN is a license, not a degree. RNs assess patients, give medications and treatments, create care plans and teach patients and families.',
+        'How to become one: earn an ADN or a BSN, then pass the NCLEX-RN exam.',
+        'Most programs on this page lead to becoming an RN.'] },
+      { id: 'adn', label: 'ADN', title: 'Associate Degree in Nursing (ADN)', lines: [
+        'A nursing degree from a community college. The nursing courses take about 2 years, after you finish the required prerequisite classes.',
+        'Lower cost than a university, and graduates can take the NCLEX-RN to become an RN.',
+        'Many ADN nurses later finish a BSN through an RN to BSN program.'] },
+      { id: 'bsn', label: 'BSN', title: 'Bachelor of Science in Nursing (BSN)', lines: [
+        'A 4-year nursing degree from a university. It covers everything an ADN does, plus leadership, research and community health.',
+        'Graduates can take the NCLEX-RN to become an RN.',
+        'Many hospitals prefer BSN nurses, and a BSN is needed for advanced roles like nurse practitioner.'] },
+      { id: 'bridge', label: 'Bridge programs', title: 'What is a bridge program?', lines: [
+        'A program that gives you credit for the nursing training you already have, so you can move up faster.',
+        'LVN/LPN to RN: for licensed vocational or practical nurses who want to become RNs, usually by earning an ADN.',
+        'RN to BSN: for RNs with an ADN who want a bachelor\u2019s degree. Often online and done while working, in about 1 to 2 years.'] },
+      { id: 'nclex', label: 'NCLEX exams', title: 'Which careers need the NCLEX?', lines: [
+        'The NCLEX is the national exam you must pass to get a nursing license.',
+        'NCLEX-RN: required to become a Registered Nurse, after an ADN or BSN.',
+        'NCLEX-PN: required to become an LVN/LPN.',
+        'CNAs take a separate state certification exam instead of the NCLEX.'] },
+      { id: 'prelicensure', label: 'Pre-licensure programs', title: 'What is a pre-licensure program?', lines: [
+        'A nursing program for students who are not nurses yet. It prepares you to take the NCLEX-RN and get your first RN license.',
+        'Traditional ADN and BSN programs, like the ones on this page, are pre-licensure.',
+        'Post-licensure programs, like RN to BSN, are for people who already have an RN license.'] },
+    ];
+    let openTerm = '';
+
+    function renderTerms() {
+      const box = $('terms');
+      box.innerHTML = '';
+      TERMS.forEach((t) => {
+        const b = el('button', 'term-btn', t.label);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(openTerm === t.id));
+        b.setAttribute('aria-controls', 'termPanel');
+        b.onclick = () => { openTerm = openTerm === t.id ? '' : t.id; renderTerms(); };
+        box.appendChild(b);
+      });
+      const panel = $('termPanel');
+      const t = TERMS.find((x) => x.id === openTerm);
+      panel.hidden = !t;
+      panel.innerHTML = '';
+      if (!t) return;
+      panel.appendChild(el('h3', null, t.title));
+      const ul = el('ul');
+      t.lines.forEach((line) => ul.appendChild(el('li', null, line)));
+      panel.appendChild(ul);
+    }
+    renderTerms();
     let programs = PROGRAMS_SNAPSHOT;
     const state = { school: '', path: '' };
 
