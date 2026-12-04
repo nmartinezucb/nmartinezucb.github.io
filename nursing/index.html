@@ -22,6 +22,13 @@
       <p class="tagline">Pick a school to see how to get into its nursing program.</p>
     </header>
 
+    <section class="learn" aria-labelledby="learnTitle">
+      <h2 id="learnTitle" class="learn-title">Learn about nursing careers</h2>
+      <p class="learn-intro">New to nursing? Tap a button to learn what each career and term means, then pick a school below.</p>
+      <div id="terms" class="terms"></div>
+      <div id="termPanel" class="term-panel" hidden aria-live="polite"></div>
+    </section>
+
     <section class="step">
       <label class="step-label" for="school">1. Which school are you interested in?</label>
       <select id="school" class="select">
@@ -58,6 +65,112 @@
     const COLS = 'ABCDEFGHIJK';
 
     const $ = (id) => document.getElementById(id);
+
+    // ---------- Nursing terms ----------
+    // Pay: BLS Occupational Employment and Wage Statistics, May 2023,
+    // California annual mean wage (all experience levels).
+    const PAY_SOURCE = { label: 'U.S. Bureau of Labor Statistics, May 2023', url: 'https://www.bls.gov/oes/2023/may/oes291141.htm' };
+    const TERM_GROUPS = [
+      { name: 'Nursing careers', terms: [
+        { id: 'cna', label: 'CNA', title: 'Certified Nursing Assistant (CNA)',
+          facts: { 'School needed': 'Short certificate program', 'Time': 'A few weeks to a few months', 'Exam': 'State certification exam', 'Average pay in CA': '$47,070 a year' },
+          payUrl: 'https://www.bls.gov/oes/2023/may/oes311131.htm',
+          lines: [
+            'Helps patients with everyday needs like bathing, eating, getting out of bed, and checking blood pressure and temperature. Works under nurses.',
+            'In California, training is at least 160 hours of classes and hands-on practice.',
+            'A CNA is not a licensed nurse, but it is a quick way to find out if you like working in health care.'] },
+        { id: 'lvn', label: 'LVN / LPN', title: 'Licensed Vocational Nurse (LVN) / Licensed Practical Nurse (LPN)',
+          facts: { 'School needed': 'Certificate program (community college or adult school)', 'Time': 'About 12 to 18 months', 'Exam': 'NCLEX-PN', 'Average pay in CA': '$76,580 a year' },
+          payUrl: 'https://www.bls.gov/oes/2023/may/oes292061.htm',
+          lines: [
+            'The same job with two names: California calls it LVN, most other states call it LPN.',
+            'Gives basic nursing care, like checking on patients, giving some medicines and caring for wounds. Works under an RN or doctor.'] },
+        { id: 'rn', label: 'RN', title: 'Registered Nurse (RN)',
+          facts: { 'School needed': 'Community college degree (ADN) or bachelor’s degree (BSN)', 'Time': 'About 2 to 4 years of nursing school', 'Exam': 'NCLEX-RN', 'Average pay in CA': '$137,690 a year' },
+          payUrl: 'https://www.bls.gov/oes/2023/may/oes291141.htm',
+          lines: [
+            'RN is a license, not a degree. RNs check on patients, give medicines and treatments, decide what care a patient needs, and teach patients and families.',
+            'Most programs on this page lead to becoming an RN.'] },
+      ] },
+      { name: 'Ways to become an RN', terms: [
+        { id: 'adn', label: 'ADN', title: 'Associate Degree in Nursing (ADN)',
+          facts: { 'School needed': 'Community college degree', 'Time': 'About 2 years of nursing classes, after required science and English classes', 'Leads to': 'NCLEX-RN, then RN license' },
+          lines: [
+            'The lower-cost way to become an RN.',
+            'Many ADN nurses later finish a bachelor’s degree through an RN to BSN program, often while working.'] },
+        { id: 'bsn', label: 'BSN', title: 'Bachelor of Science in Nursing (BSN)',
+          facts: { 'School needed': 'Bachelor’s degree (university)', 'Time': 'About 4 years', 'Leads to': 'NCLEX-RN, then RN license' },
+          lines: [
+            'Covers everything an ADN does, plus leadership, research and community health.',
+            'Many hospitals prefer BSN nurses, and you need a BSN for advanced jobs like nurse practitioner.'] },
+      ] },
+      { name: 'Good to know', terms: [
+        { id: 'bridge', label: 'Bridge programs', title: 'What is a bridge program?', lines: [
+          'A program that gives you credit for nursing training you already have, so you can move up faster.',
+          'LVN/LPN to RN: for LVNs who want to become RNs, usually by earning an ADN.',
+          'RN to BSN: for RNs with an ADN who want a bachelor’s degree. Often online, in about 1 to 2 years.'] },
+        { id: 'nclex', label: 'NCLEX exams', title: 'Which careers need the NCLEX?', lines: [
+          'The NCLEX is the national test you must pass to get a nursing license.',
+          'NCLEX-RN: needed to become a Registered Nurse, after an ADN or BSN.',
+          'NCLEX-PN: needed to become an LVN/LPN.',
+          'CNAs take a different state test, not the NCLEX.'] },
+        { id: 'prelicensure', label: 'Pre-licensure programs', title: 'What is a pre-licensure program?', lines: [
+          'A nursing program for students who are not nurses yet. It gets you ready to take the NCLEX-RN and earn your first RN license.',
+          'The ADN and BSN programs on this page are pre-licensure.',
+          'Programs for people who already have an RN license, like RN to BSN, are called post-licensure.'] },
+      ] },
+    ];
+    const ALL_TERMS = TERM_GROUPS.flatMap((g) => g.terms);
+    let openTerm = '';
+
+    function renderTerms() {
+      const box = $('terms');
+      box.innerHTML = '';
+      TERM_GROUPS.forEach((g) => {
+        const row = el('div', 'term-group');
+        row.appendChild(el('h3', 'term-group-name', g.name));
+        const btns = el('div', 'terms-row');
+        g.terms.forEach((t) => {
+          const b = el('button', 'term-btn', t.label);
+          b.type = 'button';
+          b.setAttribute('aria-pressed', String(openTerm === t.id));
+          b.setAttribute('aria-controls', 'termPanel');
+          b.onclick = () => { openTerm = openTerm === t.id ? '' : t.id; renderTerms(); };
+          btns.appendChild(b);
+        });
+        row.appendChild(btns);
+        box.appendChild(row);
+      });
+
+      const panel = $('termPanel');
+      const t = ALL_TERMS.find((x) => x.id === openTerm);
+      panel.hidden = !t;
+      panel.innerHTML = '';
+      if (!t) return;
+      panel.appendChild(el('h3', null, t.title));
+      if (t.facts) {
+        const dl = el('dl', 'facts');
+        Object.entries(t.facts).forEach(([k, v]) => {
+          const item = el('div', 'fact');
+          item.appendChild(el('dt', null, k));
+          item.appendChild(el('dd', null, v));
+          dl.appendChild(item);
+        });
+        panel.appendChild(dl);
+      }
+      const ul = el('ul');
+      t.lines.forEach((line) => ul.appendChild(el('li', null, line)));
+      panel.appendChild(ul);
+      if (t.payUrl) {
+        const src = el('p', 'pay-source', 'Pay is the average yearly wage for all experience levels in California, so starting pay is usually lower. Source: ');
+        const a = el('a', null, PAY_SOURCE.label);
+        a.href = t.payUrl; a.target = '_blank'; a.rel = 'noopener';
+        src.appendChild(a);
+        src.appendChild(document.createTextNode('.'));
+        panel.appendChild(src);
+      }
+    }
+    renderTerms();
     let programs = PROGRAMS_SNAPSHOT;
     const state = { school: '', path: '' };
 
